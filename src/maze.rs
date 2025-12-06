@@ -1,10 +1,12 @@
 use rand::seq::SliceRandom;
 
+type MazeMap = Vec<Vec<MapTiles>>;
+
 pub struct Maze {
-	width: usize,
-	height: usize,
-	player: (usize, usize),
-	maps: Vec<Vec<MapTiles>>,
+	pub width: usize,
+	pub height: usize,
+	pub player: (usize, usize),
+	maps: MazeMap,
 }
 
 impl Maze {
@@ -25,10 +27,52 @@ impl Maze {
 		self
 	}
 
-	fn screen(&self) -> Vec<Vec<MapTiles>> {
+	fn screen(&self) -> MazeMap {
 		let mut maze = self.maps.clone();
-		maze[self.player.0][self.player.1] = MapTiles::Player;
+		//maze[y][x]である
+		maze[self.player.1][self.player.0] = MapTiles::Player;
 		maze
+	}
+
+	//Aキーが押されていた場合、左に移動する
+	pub fn move_left(&mut self) {
+		if self.player.0 == 0 {
+			return;
+		}
+		if self.maps[self.player.1][self.player.0 - 1] == MapTiles::Wall {
+			return;
+		}
+		self.player.0 -= 1;
+	}
+
+	pub fn move_right(&mut self) {
+		if self.player.0 == (self.width - 1) {
+			return;
+		}
+		if self.maps[self.player.1][self.player.0 + 1] == MapTiles::Wall {
+			return;
+		}
+		self.player.0 += 1;
+	}
+
+	pub fn move_up(&mut self) {
+		if self.player.1 == 0 {
+			return;
+		}
+		if self.maps[self.player.1 - 1][self.player.0] == MapTiles::Wall {
+			return;
+		}
+		self.player.1 -= 1;
+	}
+
+	pub fn move_down(&mut self) {
+		if self.player.1 == (self.height - 1) {
+			return;
+		}
+		if self.maps[self.player.1 + 1][self.player.0] == MapTiles::Wall {
+			return;
+		}
+		self.player.1 += 1;
 	}
 }
 
@@ -41,7 +85,8 @@ enum MapTiles {
 	Path,
 }
 
-fn is_surround_path(maze: &Vec<Vec<MapTiles>>, pos: (usize, usize)) -> bool {
+// 通路が通路に囲まれているか？
+fn is_surround_path(maze: &MazeMap, pos: (usize, usize)) -> bool {
 	if pos.0 >= maze.len() || pos.1 >= maze[0].len() {
 		return false;
 	}
@@ -86,7 +131,8 @@ fn is_surround_path(maze: &Vec<Vec<MapTiles>>, pos: (usize, usize)) -> bool {
 	up && down && left && right
 }
 
-fn determine_path(maze: &Vec<Vec<MapTiles>>) -> Vec<(usize, usize)> {
+// 通路の周りに空きがあるものだけを選ぶ
+fn determine_path(maze: &MazeMap) -> Vec<(usize, usize)> {
 	let mut path: Vec<(usize, usize)> = vec![];
 	for i in 0..maze.len() {
 		for j in 0..maze[0].len() {
@@ -101,11 +147,11 @@ fn determine_path(maze: &Vec<Vec<MapTiles>>) -> Vec<(usize, usize)> {
 	path
 }
 
-/// 棒倒し法で迷路を生成する
-/// width と height は奇数である必要がある
-fn create_maze(width: usize, height: usize) -> Vec<Vec<MapTiles>> {
+// 穴掘り法で迷路を生成する
+// width と height は奇数である必要がある
+fn create_maze(width: usize, height: usize) -> MazeMap {
 	let start: (usize, usize) = (1, 1);
-	let mut maze: Vec<Vec<MapTiles>> = vec![vec![MapTiles::Wall; width]; height];
+	let mut maze: MazeMap = vec![vec![MapTiles::Wall; width]; height];
 	let mut rng = rand::rng();
 
 	//[下、上、右、左]
@@ -114,7 +160,8 @@ fn create_maze(width: usize, height: usize) -> Vec<Vec<MapTiles>> {
 	maze[start.0][start.1] = MapTiles::Path;
 
 	let mut pos: (usize, usize) = start;
-	let mut next: (isize, isize) = (pos.0 as isize, pos.1 as isize);
+	let mut next: (isize, isize);
+
 	loop {
 		direction_array.shuffle(&mut rng);
 		if direction_array.is_empty() {
@@ -141,7 +188,6 @@ fn create_maze(width: usize, height: usize) -> Vec<Vec<MapTiles>> {
 			|| next.1 >= width as isize
 			|| maze[next.0 as usize][next.1 as usize] == MapTiles::Path
 		{
-			//next = (pos.0 as isize, pos.1 as isize);
 			direction_array.remove(0);
 			continue;
 		}
@@ -164,6 +210,7 @@ fn create_maze(width: usize, height: usize) -> Vec<Vec<MapTiles>> {
 	maze
 }
 
+// 迷路の描画
 impl std::fmt::Display for Maze {
 	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		for line in self.screen().iter() {
@@ -173,8 +220,7 @@ impl std::fmt::Display for Maze {
 					MapTiles::Goal => "G",
 					MapTiles::Wall => "█",
 					MapTiles::Path => " ",
-					MapTiles::Player => "P",
-					_ => " ",
+					MapTiles::Player => "*",
 				};
 				write!(f, "{}", symbol)?;
 			}
