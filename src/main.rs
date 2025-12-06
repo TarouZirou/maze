@@ -56,6 +56,7 @@ fn main() {
 	println!("\x1b[J\x1b[H\x1b[?25l");
 	'game: loop {
 		if maze.player == (maze.width - 2, maze.height - 2) {
+			println!("あなたの勝ちです!");
 			break;
 		}
 
@@ -71,11 +72,14 @@ fn main() {
 
 				if key == &Keycode::A {
 					maze.move_left();
-				} else if key == &Keycode::D {
+				}
+				if key == &Keycode::D {
 					maze.move_right();
-				} else if key == &Keycode::W {
+				}
+				if key == &Keycode::W {
 					maze.move_up();
-				} else if key == &Keycode::S {
+				}
+				if key == &Keycode::S {
 					maze.move_down();
 				}
 			}
