@@ -1,59 +1,67 @@
 mod maze;
 use maze::Maze;
 
-use device_query::{DeviceQuery, DeviceState, Keycode};
+use getch_rs::{Getch, Key};
+use std::sync::{Arc, Mutex};
 use std::{thread, time::Duration};
 
-//キー入力に関するテスト
-#[test]
-fn key_test() {
-	let device = DeviceState::new();
-
-	let mut previous_keys: Vec<Keycode> = vec![];
-
-	// メインループ
-	loop {
-		// 現在押されているキーのリストを取得
-		let keys: Vec<Keycode> = device.get_keys();
-
-		// 1. 押されているかの判定
-		if keys.contains(&Keycode::A) {
-			println!("Aキーが押されています");
-		}
-		if keys.contains(&Keycode::D) {
-			println!("Dキーが押されています");
-		}
-		if keys.contains(&Keycode::W) {
-			println!("Wキーが押されています");
-		}
-		if keys.contains(&Keycode::S) {
-			println!("Sキーが押されています");
-		}
-
-		// 2. 離されたかの判定（前回は押されていたが、今回は押されていない）
-		for key in &previous_keys {
-			if !keys.contains(key) {
-				println!("{:?} キーが離されました", key);
-			}
-		}
-
-		previous_keys = keys;
-
-		thread::sleep(Duration::from_millis(1000 / 60));
-	}
-}
-
 fn main() {
-	let device_state = DeviceState::new();
-	// キーが話されたかどうかの変化を記憶するための配列
-	let mut previous_keys: Vec<Keycode> = vec![];
-
-	let mut maze = Maze::new(21, 21).init();
+	// 迷路の生成
+	let maze = Arc::new(Mutex::new(Maze::new(21, 21).init()));
 
 	// 画面をクリアし、
 	//カーソルを一番左上へ移動し、
 	//カーソルを非表示にする
 	println!("\x1b[J\x1b[H\x1b[?25l");
+	{
+		let maze = Arc::clone(&maze);
+
+		let _ = thread::spawn(move || loop {
+			thread::sleep(Duration::from_millis(1000 / 60));
+			let maze = maze.lock().unwrap();
+
+			print!("\x1b[J\x1b[0;0H");
+			println!("{}", maze);
+
+			if maze.is_goal() {
+				println!("あなたの勝ちです!");
+			}
+		});
+	}
+
+	let g = Getch::new();
+	loop {
+		match g.getch() {
+			Ok(Key::Char('a')) => {
+				let mut maze = maze.lock().unwrap();
+				maze.move_left();
+				println!("{}", maze);
+			}
+			Ok(Key::Char('d')) => {
+				let mut maze = maze.lock().unwrap();
+				maze.move_right();
+				println!("{}", maze);
+			}
+			Ok(Key::Char('w')) => {
+				let mut maze = maze.lock().unwrap();
+				maze.move_up();
+				println!("{}", maze);
+			}
+			Ok(Key::Char('s')) => {
+				let mut maze = maze.lock().unwrap();
+				maze.move_down();
+				println!("{}", maze);
+			}
+			Ok(Key::Esc) => break,
+			Ok(_) => (),
+			Err(e) => {
+				println!("{}", e);
+				break;
+			}
+		}
+	}
+
+	/*
 	'game: loop {
 		if maze.player == (maze.width - 2, maze.height - 2) {
 			println!("あなたの勝ちです!");
@@ -90,6 +98,7 @@ fn main() {
 		println!("{}", maze);
 		thread::sleep(Duration::from_millis(1000 / 60));
 	}
+	*/
 
 	println!("\x1b[?25h");
 }

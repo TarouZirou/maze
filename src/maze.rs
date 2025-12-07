@@ -74,6 +74,10 @@ impl Maze {
 		}
 		self.player.1 += 1;
 	}
+
+	pub fn is_goal(&self) -> bool {
+		self.player == (self.width - 2, self.height - 2)
+	}
 }
 
 #[derive(Copy, Clone, PartialEq)]
