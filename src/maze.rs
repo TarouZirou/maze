@@ -11,6 +11,16 @@ pub struct Maze {
 
 impl Maze {
 	pub fn new(width: usize, height: usize) -> Maze {
+		let width: usize = match width {
+			0 => 1,
+			x if x % 2 == 0 => x + 1,
+			x => x,
+		};
+		let height: usize = match height {
+			0 => 1,
+			y if y % 2 == 0 => y + 1,
+			y => y,
+		};
 		let maps = vec![vec![MapTiles::Wall; width]; height];
 		let player = (1, 1);
 
