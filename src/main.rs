@@ -2,14 +2,34 @@ mod maze;
 use maze::Maze;
 
 use getch_rs::{Getch, Key};
+use std::env;
 use std::sync::{Arc, Mutex};
 use std::{thread, time::Duration};
 
 fn main() {
+	let size: Vec<String> = env::args().collect();
+	let width: usize;
+	let height: usize;
+	if size.len() == 3 {
+		let arg_width = size[1].parse();
+		let arg_height = size[2].parse();
+		match arg_width {
+			Ok(w) => width = w,
+			Err(_) => width = 21,
+		}
+		match arg_height {
+			Ok(h) => height = h,
+			Err(_) => height = 21,
+		}
+	} else {
+		width = 21;
+		height = 21;
+	}
+
 	// 迷路の生成
 	// Arcで複数スレッドからアクセスできるようにし、
 	// Mutexで排他制御を行う
-	let maze = Arc::new(Mutex::new(Maze::new(21, 21).init()));
+	let maze = Arc::new(Mutex::new(Maze::new(width, height).init()));
 
 	// 画面をクリアし、
 	//カーソルを一番左上へ移動し、
