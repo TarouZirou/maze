@@ -7,12 +7,18 @@ use std::sync::{Arc, Mutex};
 use std::{thread, time::Duration};
 
 fn main() {
-	let size: Vec<String> = env::args().collect();
+	let args: Vec<String> = env::args().collect();
+
+	if args.contains(&String::from("-v")) {
+		println!("{}: {}", env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"));
+		return;
+	}
+
 	let width: usize;
 	let height: usize;
-	if size.len() == 3 {
-		let arg_width = size[1].parse();
-		let arg_height = size[2].parse();
+	if args.len() == 3 {
+		let arg_width = args[1].parse();
+		let arg_height = args[2].parse();
 		match arg_width {
 			Ok(w) => width = w,
 			Err(_) => width = 21,
