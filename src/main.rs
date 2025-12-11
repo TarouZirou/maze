@@ -16,7 +16,7 @@ fn main() {
 
 	let width: usize;
 	let height: usize;
-	if args.len() == 3 {
+	if args.len() >= 3 {
 		let arg_width = args[1].parse();
 		let arg_height = args[2].parse();
 		match arg_width {
