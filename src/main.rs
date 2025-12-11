@@ -66,24 +66,36 @@ fn main() {
 		match g.getch() {
 			Ok(Key::Char('a')) => {
 				let mut maze = maze.lock().unwrap();
+				if maze.is_goal() {
+					continue;
+				}
 				maze.move_left();
 				print!("\x1b[J\x1b[0;0H");
 				println!("{}", maze);
 			}
 			Ok(Key::Char('d')) => {
 				let mut maze = maze.lock().unwrap();
+				if maze.is_goal() {
+					continue;
+				}
 				maze.move_right();
 				print!("\x1b[J\x1b[0;0H");
 				println!("{}", maze);
 			}
 			Ok(Key::Char('w')) => {
 				let mut maze = maze.lock().unwrap();
+				if maze.is_goal() {
+					continue;
+				}
 				maze.move_up();
 				print!("\x1b[J\x1b[0;0H");
 				println!("{}", maze);
 			}
 			Ok(Key::Char('s')) => {
 				let mut maze = maze.lock().unwrap();
+				if maze.is_goal() {
+					continue;
+				}
 				maze.move_down();
 				print!("\x1b[J\x1b[0;0H");
 				println!("{}", maze);
